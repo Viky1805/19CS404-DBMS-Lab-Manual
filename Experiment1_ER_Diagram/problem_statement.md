@@ -1,5 +1,8 @@
 # ER Diagram Workshop – Submission Template
 
+## NAME : Vignesh S
+## Reg No : 212224110061
+
 ## Objective
 To understand and apply ER modeling concepts by creating ER diagrams for real-world applications.
 
@@ -23,7 +26,9 @@ FlexiFit Gym wants a database to manage its members, trainers, and fitness progr
 
 ### ER Diagram:
 *Paste or attach your diagram here*  
-![ER Diagram](er_diagram_fitness.png)
+
+<img width="1347" height="797" alt="image" src="https://github.com/user-attachments/assets/04d6e956-533c-4768-ac9f-bdf46c700994" />
+
 
 ### Entities and Attributes
 
@@ -35,6 +40,9 @@ FlexiFit Gym wants a database to manage its members, trainers, and fitness progr
 |        |                    |       |
 |        |                    |       |
 
+<img width="1327" height="431" alt="image" src="https://github.com/user-attachments/assets/4f7dc5ff-336a-43a2-b220-2594be3bcf51" />
+
+
 ### Relationships and Constraints
 
 | Relationship | Cardinality | Participation | Notes |
@@ -43,10 +51,14 @@ FlexiFit Gym wants a database to manage its members, trainers, and fitness progr
 |              |            |               |       |
 |              |            |               |       |
 
+<img width="1176" height="421" alt="image" src="https://github.com/user-attachments/assets/41624f2c-d47a-4120-9b02-ef10007ba3ab" />
+
+
 ### Assumptions
-- 
-- 
-- 
+
+Each session involves exactly one trainer and one member.
+Programs are predefined (Yoga, Zumba, Weight Training, etc.).
+Payments are only for membership or session bookings.
 
 ---
 
@@ -64,8 +76,10 @@ The Central Library wants to manage book lending and cultural events.
 - Overdue fines apply for late returns.
 
 ### ER Diagram:
-*Paste or attach your diagram here*  
-![ER Diagram](er_diagram_library.png)
+*Paste or attach your diagram here* 
+
+<img width="1053" height="817" alt="image" src="https://github.com/user-attachments/assets/f9463321-3143-4f7e-b464-14534c67f5d3" />
+
 
 ### Entities and Attributes
 
@@ -77,6 +91,9 @@ The Central Library wants to manage book lending and cultural events.
 |        |                    |       |
 |        |                    |       |
 
+<img width="1021" height="362" alt="image" src="https://github.com/user-attachments/assets/c70777e1-4891-4098-baf4-edbb905f0c31" />
+
+
 ### Relationships and Constraints
 
 | Relationship | Cardinality | Participation | Notes |
@@ -85,10 +102,14 @@ The Central Library wants to manage book lending and cultural events.
 |              |            |               |       |
 |              |            |               |       |
 
+<img width="876" height="207" alt="image" src="https://github.com/user-attachments/assets/ff594cb1-914a-40e7-a3e5-4914c4a2c4c1" />
+
+
 ### Assumptions
-- 
-- 
-- 
+
+Books can be borrowed multiple times by different Members.
+Each Event happens in one Room at a specific time.
+A Speaker can participate in multiple Events.
 
 ---
 
@@ -107,7 +128,7 @@ A popular restaurant wants to manage reservations, orders, and billing.
 
 ### ER Diagram:
 *Paste or attach your diagram here*  
-![ER Diagram](er_diagram_restaurant.png)
+<img width="983" height="608" alt="image" src="https://github.com/user-attachments/assets/49f85611-8a5b-497d-a0e8-d4122decef9c" />
 
 ### Entities and Attributes
 
@@ -119,6 +140,9 @@ A popular restaurant wants to manage reservations, orders, and billing.
 |        |                    |       |
 |        |                    |       |
 
+<img width="1062" height="322" alt="image" src="https://github.com/user-attachments/assets/05678ec8-73c4-40d3-bbd8-ba36bf786c89" />
+
+
 ### Relationships and Constraints
 
 | Relationship | Cardinality | Participation | Notes |
@@ -127,10 +151,14 @@ A popular restaurant wants to manage reservations, orders, and billing.
 |              |            |               |       |
 |              |            |               |       |
 
+<img width="852" height="242" alt="image" src="https://github.com/user-attachments/assets/cb88743f-9265-430e-8a92-af352095c1c3" />
+
+
 ### Assumptions
-- 
-- 
-- 
+
+One reservation uses one table and one waiter.
+Bill is generated automatically after service.
+Customer details stored for every reservation.
 
 ---
 
