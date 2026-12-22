@@ -62,100 +62,446 @@ EXCEPTION
 END;
 ```
 
-### **Question 1: Simple Cursor with Exception Handling**
+## PROGRAM 1: SIMPLE CURSOR WITH EXCEPTION HANDLING
 
-**Write a PL/SQL program using a simple cursor to fetch employee names and designations from the `employees` table. Implement exception handling for the following cases:**
+### Algorithm / Steps
 
-1. **NO_DATA_FOUND**: When no rows are fetched.
-2. **OTHERS**: Any other unexpected errors during execution.
+1. Create an employees table with emp_id, emp_name and designation.
+2. Insert sample employee records.
+3. Declare a simple cursor to retrieve employee names and designations.
+4. Open the cursor.
+5. Fetch records one by one.
+6. Display employee details.
+7. Close the cursor.
+8. Handle exceptions using NO_DATA_FOUND and WHEN OTHERS.
 
-**Steps:**
+### Table Creation and Sample Data
 
-- Create an `employees` table with fields `emp_id`, `emp_name`, and `designation`.
-- Insert some sample data into the table.
-- Use a simple cursor to fetch and display employee names and designations.
-- Implement exception handling to catch the relevant exceptions and display appropriate messages.
+```sql
+CREATE TABLE employees (
+    emp_id NUMBER PRIMARY KEY,
+    emp_name VARCHAR2(50),
+    designation VARCHAR2(50)
+);
 
-**Output:**  
-The program should display the employee details or an error message.
+INSERT INTO employees VALUES (101, 'Ravi', 'Manager');
+INSERT INTO employees VALUES (102, 'Priya', 'Developer');
+INSERT INTO employees VALUES (103, 'Arun', 'Analyst');
+
+COMMIT;
+```
+
+### Program
+
+```sql
+SET SERVEROUTPUT ON;
+
+DECLARE
+    CURSOR c_emp IS
+        SELECT emp_name, designation
+        FROM employees;
+
+    v_name employees.emp_name%TYPE;
+    v_designation employees.designation%TYPE;
+    v_count NUMBER := 0;
+
+    e_no_data EXCEPTION;
+
+BEGIN
+    OPEN c_emp;
+
+    LOOP
+        FETCH c_emp INTO v_name, v_designation;
+        EXIT WHEN c_emp%NOTFOUND;
+
+        DBMS_OUTPUT.PUT_LINE(
+            'Name: ' || v_name ||
+            ', Designation: ' || v_designation
+        );
+
+        v_count := v_count + 1;
+    END LOOP;
+
+    CLOSE c_emp;
+
+    IF v_count = 0 THEN
+        RAISE e_no_data;
+    END IF;
+
+EXCEPTION
+    WHEN e_no_data THEN
+        IF c_emp%ISOPEN THEN
+            CLOSE c_emp;
+        END IF;
+
+        DBMS_OUTPUT.PUT_LINE('No employee records found');
+
+    WHEN OTHERS THEN
+        IF c_emp%ISOPEN THEN
+            CLOSE c_emp;
+        END IF;
+
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;
+/
+```
+
+### Output
+
+<img width="342" height="287" alt="image" src="https://github.com/user-attachments/assets/05ac5355-bc80-4224-b745-f6f18c0d6eb1" />
+
+---
+
+## PROGRAM 2: PARAMETERIZED CURSOR WITH EXCEPTION HANDLING
+
+### Algorithm / Steps
+
+1. Add a salary column to the employees table.
+2. Insert salary values for employees.
+3. Declare a parameterized cursor that accepts minimum and maximum salary.
+4. Open the cursor with the required salary range.
+5. Fetch employees whose salary falls within the range.
+6. Display employee details.
+7. Handle exceptions for no records and unexpected errors.
+
+### Table Modification and Sample Data
+
+```sql
+ALTER TABLE employees
+ADD salary NUMBER(10,2);
+
+UPDATE employees SET salary = 45000
+WHERE emp_id = 101;
+
+UPDATE employees SET salary = 55000
+WHERE emp_id = 102;
+
+UPDATE employees SET salary = 40000
+WHERE emp_id = 103;
+
+COMMIT;
+```
+
+### Program
+
+```sql
+SET SERVEROUTPUT ON;
+
+DECLARE
+    CURSOR c_emp(p_min NUMBER, p_max NUMBER) IS
+        SELECT emp_id, emp_name, salary
+        FROM employees
+        WHERE salary BETWEEN p_min AND p_max;
+
+    v_id employees.emp_id%TYPE;
+    v_name employees.emp_name%TYPE;
+    v_salary employees.salary%TYPE;
+
+    v_count NUMBER := 0;
+    e_no_data EXCEPTION;
+
+BEGIN
+    OPEN c_emp(40000, 50000);
+
+    LOOP
+        FETCH c_emp INTO v_id, v_name, v_salary;
+        EXIT WHEN c_emp%NOTFOUND;
+
+        DBMS_OUTPUT.PUT_LINE(
+            'ID: ' || v_id ||
+            ', Name: ' || v_name ||
+            ', Salary: ' || v_salary
+        );
+
+        v_count := v_count + 1;
+    END LOOP;
+
+    CLOSE c_emp;
+
+    IF v_count = 0 THEN
+        RAISE e_no_data;
+    END IF;
+
+EXCEPTION
+    WHEN e_no_data THEN
+        IF c_emp%ISOPEN THEN
+            CLOSE c_emp;
+        END IF;
+
+        DBMS_OUTPUT.PUT_LINE(
+            'No employees found in the given salary range'
+        );
+
+    WHEN OTHERS THEN
+        IF c_emp%ISOPEN THEN
+            CLOSE c_emp;
+        END IF;
+
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;
+/
+```
+
+### Output
+
+<img width="427" height="275" alt="image" src="https://github.com/user-attachments/assets/533244c1-a351-42f6-9abe-06768fe5e8a4" />
+
 
 ---
 
-### **Question 2: Parameterized Cursor with Exception Handling**
+## PROGRAM 3: CURSOR FOR LOOP WITH EXCEPTION HANDLING
 
-**Write a PL/SQL program using a parameterized cursor to retrieve and display employees with a salary in a given range. Implement exception handling for the following errors:**
+### Algorithm / Steps
 
-1. **NO_DATA_FOUND**: When no employees meet the salary criteria.
-2. **OTHERS**: For any unexpected errors during the execution.
+1. Add a dept_no column to the employees table.
+2. Insert department numbers for employees.
+3. Declare a cursor to retrieve employee names and department numbers.
+4. Use a cursor FOR loop to automatically fetch records.
+5. Display employee names and department numbers.
+6. Handle exceptions using a user-defined exception and WHEN OTHERS.
 
-**Steps:**
+### Table Modification and Sample Data
 
-- Modify the `employees` table by adding a `salary` column.
-- Insert sample salary values for the employees.
-- Use a parameterized cursor to accept a salary range as input and fetch employees within that range.
-- Implement exception handling to catch and display relevant error messages.
+```sql
+ALTER TABLE employees
+ADD dept_no NUMBER;
 
-**Output:**  
-The program should display the employee details within the specified salary range or an error message if no data is found.
+UPDATE employees SET dept_no = 10
+WHERE emp_id = 101;
+
+UPDATE employees SET dept_no = 20
+WHERE emp_id = 102;
+
+UPDATE employees SET dept_no = 10
+WHERE emp_id = 103;
+
+COMMIT;
+```
+
+### Program
+
+```sql
+SET SERVEROUTPUT ON;
+
+DECLARE
+    CURSOR c_emp IS
+        SELECT emp_name, dept_no
+        FROM employees;
+
+    v_count NUMBER := 0;
+    e_no_data EXCEPTION;
+
+BEGIN
+    FOR r IN c_emp LOOP
+
+        DBMS_OUTPUT.PUT_LINE(
+            'Employee: ' || r.emp_name ||
+            ', Department: ' || r.dept_no
+        );
+
+        v_count := v_count + 1;
+
+    END LOOP;
+
+    IF v_count = 0 THEN
+        RAISE e_no_data;
+    END IF;
+
+EXCEPTION
+    WHEN e_no_data THEN
+        DBMS_OUTPUT.PUT_LINE('No employee records found');
+
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;
+/
+```
+
+### Output
+
+<img width="402" height="281" alt="image" src="https://github.com/user-attachments/assets/65d622e8-c1b5-45b2-9eaf-6d5df1feb7a8" />
+
 
 ---
 
-### **Question 3: Cursor FOR Loop with Exception Handling**
+## PROGRAM 4: CURSOR WITH %ROWTYPE AND EXCEPTION HANDLING
 
-**Write a PL/SQL program using a cursor FOR loop to retrieve and display all employee names and their department numbers from the `employees` table. Implement exception handling for the following cases:**
+### Algorithm / Steps
 
-1. **NO_DATA_FOUND**: If no employees are found in the database.
-2. **OTHERS**: For any other unexpected errors.
+1. Create an employees table containing emp_id, emp_name, designation and salary.
+2. Insert sample employee records.
+3. Declare a cursor to retrieve all employee records.
+4. Declare a record variable using employees%ROWTYPE.
+5. Open the cursor and fetch complete employee records.
+6. Display employee details.
+7. Close the cursor.
+8. Handle exceptions using a user-defined exception and WHEN OTHERS.
 
-**Steps:**
+### Table Creation and Sample Data
 
-- Modify the `employees` table by adding a `dept_no` column.
-- Insert sample department numbers for employees.
-- Use a cursor FOR loop to fetch and display employee names along with their department numbers.
-- Implement exception handling to catch the relevant exceptions.
+This program uses the existing employees table created in Program 1 and modified in Program 2.
 
-**Output:**  
-The program should display employee names with their department numbers or the appropriate error message if no data is found.
+### Program
+
+```sql
+SET SERVEROUTPUT ON;
+
+DECLARE
+    CURSOR c_emp IS
+        SELECT emp_id, emp_name, designation, salary
+        FROM employees;
+
+    v_emp employees%ROWTYPE;
+    v_count NUMBER := 0;
+
+    e_no_data EXCEPTION;
+
+BEGIN
+    OPEN c_emp;
+
+    LOOP
+        FETCH c_emp INTO
+            v_emp.emp_id,
+            v_emp.emp_name,
+            v_emp.designation,
+            v_emp.salary;
+
+        EXIT WHEN c_emp%NOTFOUND;
+
+        DBMS_OUTPUT.PUT_LINE(
+            'ID: ' || v_emp.emp_id ||
+            ', Name: ' || v_emp.emp_name ||
+            ', Designation: ' || v_emp.designation ||
+            ', Salary: ' || v_emp.salary
+        );
+
+        v_count := v_count + 1;
+
+    END LOOP;
+
+    CLOSE c_emp;
+
+    IF v_count = 0 THEN
+        RAISE e_no_data;
+    END IF;
+
+EXCEPTION
+    WHEN e_no_data THEN
+        IF c_emp%ISOPEN THEN
+            CLOSE c_emp;
+        END IF;
+
+        DBMS_OUTPUT.PUT_LINE('No employee records found');
+
+    WHEN OTHERS THEN
+        IF c_emp%ISOPEN THEN
+            CLOSE c_emp;
+        END IF;
+
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;
+/
+```
+
+### Output
+
+<img width="515" height="290" alt="image" src="https://github.com/user-attachments/assets/65143aa6-aaaf-4b15-a9be-e72cbcde7174" />
 
 ---
 
-### **Question 4: Cursor with `%ROWTYPE` and Exception Handling**
+## PROGRAM 5: CURSOR WITH FOR UPDATE CLAUSE AND EXCEPTION HANDLING
 
-**Write a PL/SQL program that uses a cursor with `%ROWTYPE` to fetch and display complete employee records (emp_id, emp_name, designation, salary). Implement exception handling for the following errors:**
+### Algorithm / Steps
 
-1. **NO_DATA_FOUND**: When no employees are found in the database.
-2. **OTHERS**: For any other errors that occur.
+1. Add dept_no and salary columns to the employees table if they do not already exist.
+2. Insert employee records with different department numbers.
+3. Declare a cursor with the FOR UPDATE clause.
+4. Open the cursor and fetch employee records from a specific department.
+5. Use WHERE CURRENT OF to update the salary of the currently fetched employee.
+6. Display the updated employee details.
+7. Commit the changes.
+8. Handle exceptions using a user-defined exception and WHEN OTHERS.
 
-**Steps:**
+### Table Modification and Sample Data
 
-- Modify the `employees` table by adding `emp_id`, `emp_name`, `designation`, and `salary` fields.
-- Insert sample data into the `employees` table.
-- Declare a cursor using `%ROWTYPE` to fetch complete rows from the `employees` table.
-- Implement exception handling to catch the relevant exceptions and display appropriate messages.
+This program uses the existing employees table from the previous programs.
 
-**Output:**  
-The program should display employee records or the appropriate error message if no data is found.
+### Program
+
+```sql
+SET SERVEROUTPUT ON;
+
+DECLARE
+    CURSOR c_emp IS
+        SELECT emp_id, emp_name, salary
+        FROM employees
+        WHERE dept_no = 10
+        FOR UPDATE OF salary;
+
+    v_id employees.emp_id%TYPE;
+    v_name employees.emp_name%TYPE;
+    v_salary employees.salary%TYPE;
+
+    v_count NUMBER := 0;
+    e_no_data EXCEPTION;
+
+BEGIN
+    OPEN c_emp;
+
+    LOOP
+        FETCH c_emp INTO v_id, v_name, v_salary;
+        EXIT WHEN c_emp%NOTFOUND;
+
+        UPDATE employees
+        SET salary = salary + 5000
+        WHERE CURRENT OF c_emp;
+
+        DBMS_OUTPUT.PUT_LINE(
+            'Employee: ' || v_name ||
+            ', Old Salary: ' || v_salary ||
+            ', New Salary: ' || (v_salary + 5000)
+        );
+
+        v_count := v_count + 1;
+
+    END LOOP;
+
+    CLOSE c_emp;
+
+    IF v_count = 0 THEN
+        RAISE e_no_data;
+    END IF;
+
+    COMMIT;
+
+EXCEPTION
+    WHEN e_no_data THEN
+        IF c_emp%ISOPEN THEN
+            CLOSE c_emp;
+        END IF;
+
+        DBMS_OUTPUT.PUT_LINE(
+            'No employees found in the specified department'
+        );
+
+    WHEN OTHERS THEN
+        IF c_emp%ISOPEN THEN
+            CLOSE c_emp;
+        END IF;
+
+        ROLLBACK;
+
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;
+/
+```
+
+### Output
+
+<img width="435" height="276" alt="image" src="https://github.com/user-attachments/assets/1880e0fa-9a04-43d8-9fba-89782d7b7056" />
 
 ---
 
-### **Question 5: Cursor with FOR UPDATE Clause and Exception Handling**
-
-**Write a PL/SQL program using a cursor with the `FOR UPDATE` clause to update the salary of employees in a specific department. Implement exception handling for the following cases:**
-
-1. **NO_DATA_FOUND**: If no rows are affected by the update.
-2. **OTHERS**: For any unexpected errors during execution.
-
-**Steps:**
-
-- Modify the `employees` table to include a `dept_no` and `salary` field.
-- Insert sample data into the `employees` table with different department numbers.
-- Use a cursor with the `FOR UPDATE` clause to lock the rows of employees in a specific department and update their salary.
-- Implement exception handling to handle `NO_DATA_FOUND` or other errors that may occur.
-
-**Output:**  
-The program should update employee salaries and display a message, or it should display an error message if no data is found.
-
----
 
 ## RESULT
 Thus, the program successfully executed and displayed employee details using a cursor. 
